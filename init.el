@@ -194,6 +194,28 @@
  '(org-level-2 ((t (:inherit default :weight bold :height 1.25 :foreground "bisque1"))))
  '(org-level-3 ((t (:inherit default :weight bold :height 1.1))))
  )
+(use-package evil
+  :init
+  (setq evil-want-integration t
+        evil-want-keybinding nil  ; let evil-collection handle this
+        evil-want-C-u-scroll t)   ; C-u = scroll up, vim-style
+  :config
+  (evil-mode 1))
+
+;; Adds key bindings for special modes
+(use-package evil-collection
+  :after evil
+  :config
+  (evil-collection-init))  ; auto-configures org, dired, magit, etc.
+
+;; Makes org-mode work a bit better
+(use-package evil-org
+  :after org
+  :hook (org-mode . evil-org-mode)
+  :config
+  (require 'evil-org-agenda)
+  (evil-org-set-key-theme '(navigation insert textobjects additional calendar))
+  (evil-org-agenda-set-keys))
 
 ;;;;
 ;;;; Major modes
