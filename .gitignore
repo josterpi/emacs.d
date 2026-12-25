@@ -10,3 +10,5 @@ url
 org-persist/
 transient/
 projectile-bookmarks.eld
+custom-local.el
+projects

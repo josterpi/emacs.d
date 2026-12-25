@@ -4,6 +4,12 @@
 ;;;; Setup
 ;;;;
 
+;; Let Emacs save its own settings (Customize, package lists) here instead of
+;; in init.el. Loaded first, so that the settings in init.el win: change
+;; anything listed in custom-set-variables or custom-set-faces below by hand.
+(setq custom-file (locate-user-emacs-file "custom-local.el"))
+(load custom-file t t)
+
 ;;; Some variables to allow different config between Windows & Linux
 (defvar mswindows-p (string-match "windows" (symbol-name system-type)))
 (defvar linux-p (string-match "linux" (symbol-name system-type)))
@@ -59,13 +65,6 @@
      (ess-fl-keyword:fun-calls) (ess-fl-keyword:numbers . t)
      (ess-fl-keyword:operators . t) (ess-fl-keyword:delimiters . t)
      (ess-fl-keyword:=) (ess-R-fl-keyword:F&T)))
- '(package-selected-packages
-   '(ace-window company-jedi counsel diminish dired-subtree elpy
-                emmet-mode evil-collection evil-org hledger-mode
-                jq-mode ledger-mode magit org-bullets poly-R
-                projectile restclient steno web-mode yaml-mode))
- '(package-vc-selected-packages
-   '((steno :url "https://github.com/josterpi/steno" :lisp-dir "emacs")))
  '(safe-local-variable-values
    '((eval face-remap-add-relative 'default :family "Calibri")
      (buffer-face-mode-face :family "Calibri" :height 120)
