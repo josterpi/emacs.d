@@ -7,3 +7,6 @@ org-clock-save.el
 recentf
 server
 url
+org-persist/
+transient/
+projectile-bookmarks.eld

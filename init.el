@@ -42,8 +42,13 @@
 
 ;; Used to be in custom.el
 (custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
  '(ansi-color-names-vector
-   ["#212526" "#ff4b4b" "#b4fa70" "#fce94f" "#729fcf" "#e090d7" "#8cc4ff" "#eeeeec"])
+   ["#212526" "#ff4b4b" "#b4fa70" "#fce94f" "#729fcf" "#e090d7" "#8cc4ff"
+    "#eeeeec"])
  '(csv-separators '("," "|"))
  '(custom-enabled-themes '(tsdh-dark))
  '(dired-listing-switches "-alh")
@@ -54,7 +59,13 @@
      (ess-fl-keyword:fun-calls) (ess-fl-keyword:numbers . t)
      (ess-fl-keyword:operators . t) (ess-fl-keyword:delimiters . t)
      (ess-fl-keyword:=) (ess-R-fl-keyword:F&T)))
- '(package-selected-packages nil)
+ '(package-selected-packages
+   '(ace-window company-jedi counsel diminish dired-subtree elpy
+                emmet-mode evil-collection evil-org hledger-mode
+                jq-mode ledger-mode magit org-bullets poly-R
+                projectile restclient steno web-mode yaml-mode))
+ '(package-vc-selected-packages
+   '((steno :url "https://github.com/josterpi/steno" :lisp-dir "emacs")))
  '(safe-local-variable-values
    '((eval face-remap-add-relative 'default :family "Calibri")
      (buffer-face-mode-face :family "Calibri" :height 120)
@@ -99,13 +110,6 @@
       '((:eval (if (buffer-file-name)
                    (abbreviate-file-name (buffer-file-name))
                  "%b"))))
-
-;; https://www.emacswiki.org/emacs/BackToIndentationOrBeginning
-(defun back-to-indentation-or-beginning () (interactive)
-       (if (= (point) (progn (back-to-indentation) (point)))
-	   (beginning-of-line)))
-(global-set-key (kbd "<home>") 'back-to-indentation-or-beginning)
-(global-set-key (kbd "C-a") 'back-to-indentation-or-beginning)
 
 ;; http://ergoemacs.org/emacs/emacs_hyper_super_keys.html
 ;; make PC keyboard's Win key or other to type Super or Hyper, for emacs running on Windows.
@@ -186,14 +190,17 @@
 
 ;; SETUP: choco install adobe-source-sans
 (custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
  '(default ((t (:family "Hack" :foundry "outline" :slant normal :weight normal :height 98 :width normal))))
- '(aw-leading-char-face ((t (:inherit ace-jump-face-foreground :height 3.0))))
+ '(aw-leading-char-face ((t (:foreground "red" :height 3.0))))
  '(fixed-pitch ((t (:family "Hack" :height 160))))
  '(ivy-highlight-face ((t (:inherit highlight :background "dark sea green"))))
  '(org-level-1 ((t (:inherit default :weight bold :height 1.5 :foreground "DarkSlateGray1"))))
  '(org-level-2 ((t (:inherit default :weight bold :height 1.25 :foreground "bisque1"))))
- '(org-level-3 ((t (:inherit default :weight bold :height 1.1))))
- )
+ '(org-level-3 ((t (:inherit default :weight bold :height 1.1)))))
 (use-package evil
   :init
   (setq evil-want-integration t
@@ -221,86 +228,6 @@
 ;;;; Major modes
 ;;;;
 
-;;; PYTHON *******************************************************************
-
-;; Use my latest version of python-mode
-;; (setq py-install-directory "~/.emacs.d/python-mode.el-6.1.2")
-;; (add-to-list 'load-path py-install-directory)
-;; (require 'python-mode)
-
-(defun jo/python-shell-send-line-and-next ()
-  "Send a line of code to the shell and advance to the next line, ignoring indentation"
-  (interactive)
-  (let (start end)
-    (save-excursion
-      (back-to-indentation)
-      (setq start (point))
-      (move-end-of-line nil)
-      (setq end (point))
-      (kill-ring-save start end)
-      (with-current-buffer "*Python*"
-	(end-of-buffer)
-        (yank)
-	(comint-send-input)))
-    (move-end-of-line nil)
-    (next-line)))
-
-(add-hook 'python-mode-hook
-	  #'(lambda ()
-	      (define-key python-mode-map (kbd "<C-return>") 'jo/python-shell-send-line-and-next)))
-
-;; (defun jo/test () ;; use Elisp to run something in an R command and get the results
-;;   (interactive) ;; Ultimately, I want completion in piped expressions
-;;   (let ((proc (ess-get-next-available-process)))
-;;     (let ((buf (get-buffer-create " *ess-command-output*")))
-;;       (with-current-buffer (process-buffer proc)
-;; 	(ess-command "names(intran)\n" buf))
-;;       (with-current-buffer buf
-;; 	(kill-ring-save (point-min) (point-max))))))
-
-(setq
-;; python-shell-interpreter-args "-colors NoColor"
-;; python-shell-prompt-regexp "In \\[[0-9]+\\]: "
-;; python-shell-prompt-output-regexp "Out\\[[0-9]+\\]: "
-python-shell-completion-setup-code
-  "from IPython.core.completerlib import module_completion"
-python-shell-completion-module-string-code
-  "';'.join(module_completion('''%s'''))\n"
-python-shell-completion-string-code
-  "';'.join(get_ipython().Completer.all_completions('''%s'''))\n"
-  )
-
-(when mswindows-p
-  (setq py-python2-command "C:/Python27/python"
-        py-python3-command "C:/Python36/python"
-        py-shell-toggle-2 "C:/Python36/python"))
-;; (setq-default py-shell-name "ipython")
-;; (setq-default py-which-bufname "IPython")
-
-(setq python-shell-interpreter "python3")
-(setq python-environment-virtualenv (quote ("python3" "-m" "venv")))
-
-(when (executable-find "ipython3")
-  (setq python-shell-interpreter "ipython3"))
-
-(use-package company-jedi
-  :ensure t
-  :config
-  :hook
-  ((python-mode . jedi:setup))
-  :init
-  (setq jedi:complete-on-dot t)
-  ;;(setq jedi:use-shortcuts t)
-  (add-hook 'python-mode-hook
-            (lambda () (add-to-list 'company-backends 'company-jedi))))
-
-(use-package elpy
-  :defer t
-  :init
-  (advice-add 'python-mode :before 'elpy-enable)
-  :custom
-  (elpy-rpc-python-command "python3"))
-
 ;;; ORG ***********************************************************************
 
 ;; Set up some stuff for org-mode
@@ -310,7 +237,7 @@ python-shell-completion-string-code
 (require 'org)
 (add-to-list 'auto-mode-alist '("\\.org$" . org-mode))
 (define-key global-map "\C-cl" 'org-store-link)
-(global-set-key "\C-cb" 'org-iswitchb)
+(global-set-key "\C-cb" 'org-switchb)
 ;;(define-key global-map "\C-ca" 'org-agenda)
 (global-set-key (kbd "<f12>") 'org-agenda)
 
@@ -520,116 +447,29 @@ python-shell-completion-string-code
               org-adapt-indentation t
               org-indent-indentation-per-level 3)
 
-(defun my/journal-insert-today ()
-  "Append a new day entry at level 2 and a blank level 3."
+;;; JOURNALS ******************************************************************
+
+;; https://github.com/josterpi/steno
+;; Yearly journals in org-directory. The first of steno-journals is the
+;; default. All of these keys work from any buffer.
+;; To update: M-x package-vc-upgrade RET steno
+(use-package steno
+  :ensure nil                           ; not on ELPA; :vc installs it
+  :vc (:url "https://github.com/josterpi/steno" :lisp-dir "emacs" :rev :newest)
+  :custom
+  (steno-directory org-directory)
+  (steno-journals '(("work"    . "journal-{year}.org")
+                    ("scratch" . "scratch-{year}.org")))
+  :hook (org-mode . steno-setup-buffer)
+  :bind (("C-c j" . steno-new-entry)
+         ("C-c t" . steno-new-todo)
+         ("C-c J" . steno-open)
+         ("C-c s" . jo/scratch-new-entry)))
+
+(defun jo/scratch-new-entry ()
+  "Start an entry at the end of today in the scratch journal."
   (interactive)
-  (unless (derived-mode-p 'org-mode)
-    (user-error "Not in an Org buffer"))
-
-  (goto-char (point-max))
-  (unless (bolp)
-    (insert "\n"))
-
-  ;; Insert explicit level-2 heading
-  (insert "** " (format-time-string "%Y-%m-%d %A") "\n")
-  (insert "*** ")
-  )
-
-(defun my/org-journal-new-entry ()
-  "Insert a new 3rd-level journal entry at the end of the current Org file.
-and leaves point after the stars, ready for the headline text."
-  (interactive)
-  (unless (derived-mode-p 'org-mode)
-    (user-error "This function only works in Org mode"))
-
-  (goto-char (point-max))
-  (unless (bolp)
-    (insert "\n"))
-  (insert "*** \n")
-  (insert (format-time-string "[%Y-%m-%d %a %H:%M]\n"))
-  (forward-line -2)
-  (end-of-line))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c J") #'my/journal-insert-today)
-  (define-key org-mode-map (kbd "C-c j") #'my/org-journal-new-entry))
-
-;;; ESS ***********************************************************************
-
-
-(use-package ess
-  :init (require 'ess-site)
-  ;; :mode "\\.R\\'"
-  :defer 5
-  :bind (:map ess-r-mode-map
-              ("C-|" . pipe_R_operator)
-         :map inferior-ess-r-mode-map
-         ("C-|" . pipe_R_operator))
-  :preface
-  ;; H/T https://emacs.stackexchange.com/a/8055
-  (defun pipe_R_operator ()
-    "R - %>% operator or 'then' pipe operator"
-    (interactive)
-    (just-one-space 1)
-    (insert "%>%")
-    ;; (reindent-then-newline-and-indent)
-    )
-  )
-;; (setq ess-view--spreadsheet-program "C:/Program Files/LibreOffice 5/program/scalc.exe")
-;; Actually, let's save some keypresses. Improved with ess-smart-underscore
-;; (add-hook 'ess-mode-hook ;; Disable _ being replaced with <-
-;;           (lambda ()
-;;             (ess-toggle-underscore nil)))
-;; (define-key ess-r-mode-map "_" #'ess-insert-assign)
-;; (define-key inferior-ess-r-mode-map "_" #'ess-insert-assign)
-
-;; Rmarkdown
-(use-package poly-markdown
-  :defer t)
-(use-package poly-R
-  :defer t
-  :after poly-markdown
-  :config
-  (add-to-list 'auto-mode-alist '("\\.Rmd" . poly-markdown+r-mode))
-  :preface
-  ;; H/T https://emacs.stackexchange.com/a/27419/28438
-  (defun jo/insert-r-chunk ()
-    "Insert an R chunk in Rmarkdown"
-    (interactive)
-    (insert "```{r}\n\n```")
-    (forward-line -1))
-
-  (defun jo/insert-rchunk-header (option)
-    "Add an R chunk header option"
-    (save-excursion
-      (search-backward "`{r")
-      (move-end-of-line 1)
-      (backward-char)
-      (insert (concat ", " option))))
-
-  (defun jo/select-rchunk-header ()
-    "Using ivy, select an R chunk header option, which is then inserted"
-    (interactive)
-    (ivy-read "Chunk options: "
-	      '(("include -- prevent code & results from appearing" . "include = F")
-	        ("echo -- prevent code, but show results" . "echo = F")
-	        ("eval -- don't run the code" . "eval = F")
-	        ("cache -- cache results for future knits" . "cache = T")
-	        ("message -- prevent messages from appearing" . "message = F")
-	        ("warning -- prevent warnings from appearing" . "warning = F"))
-	      :action (lambda (x) (jo/insert-rchunk-header (cdr x)))))
-  ;; In Rmarkdown files, insert new R chunks and set their options
-  :bind (:map poly-markdown+r-mode-map
-              ("C-c r" . 'jo/insert-r-chunk)
-              ("C-c h" . 'jo/select-rchunk-header)))
-
-;; When I'm working on R in multiple frames, reuse the R process buffer
-;; if it's anywhere. There appears to be a bug in ESS where it doesn't
-;; go back to the original frame.
-(setq display-buffer-alist
-      `(("*R"
-       (display-buffer-reuse-window)
-       (reusable-frames . visible))))
+  (steno-new-entry nil "scratch"))
 
 ;; http://ess.r-project.org/Manual/ess.html#Command-History
 ;; For R and any other comint buffers: type a prefix and search for matches
@@ -680,13 +520,6 @@ and leaves point after the stars, ready for the headline text."
 (add-to-list 'auto-mode-alist '("\\.[Cc][Ss][Vv]\\'" . csv-mode))
 (autoload 'csv-mode "csv-mode"
   "Major mode for editing comma-separated value files." t)
-
-;; JQ mode for json. Installed for use with restclient
-(use-package jq-mode)
-
-;; REST-client
-(use-package restclient
-  :mode ("\\.http\\'" . restclient-mode))
 
 ;; Lilypond
 (autoload 'LilyPond-mode "lilypond-mode")
@@ -754,35 +587,6 @@ and leaves point after the stars, ready for the headline text."
 (global-set-key [(control down-mouse-1)] 'ignore)
 (global-set-key [(control mouse-1)] 'jo/describe-char-at-mouse)
 
-;; Projectile for projects
-(use-package projectile
-  :after ivy
-  :defer 5
-  :bind-keymap*
-              ;; AutoHotKey may be set up with the Windows key as super
-              (("s-p" . projectile-command-map)
-              ("C-c p" . projectile-command-map))
-  :custom
-  (projectile-completion-system 'ivy)
-  :config
-  (projectile-mode 1))
-
-;; emmet-mode for amazing html and css
-(use-package emmet-mode
-  :hook
-  ((sgml-mode-hook . emmet-mode)
-   (css-mode-hook . emmet-mode)))
-
-(use-package web-mode
-  :mode ("\\.html$" . web-mode)
-  :preface
-  ;; H/T https://emacs.stackexchange.com/a/32659/28438
-  (defun cesco/django ()
-    (if (projectile-project-p)
-        (if (file-exists-p (concat (projectile-project-root) "manage.py"))
-            (web-mode-set-engine "django"))))
-  :hook (web-mode . cesco/django))
-
 (use-package company
   :config
   (setq company-backends (delete 'company-ispell company-backends))
@@ -791,11 +595,6 @@ and leaves point after the stars, ready for the headline text."
             (lambda ()
               (setq-local company-backends
                           (delete 'company-capf company-backends)))))
-
-;; jump-char: like f and F in vim
-(use-package jump-char
-  :bind (("M-m" . 'jump-char-forward)
-         ("M-M" . 'jump-char-backward)))
 
 ;; Automatically hide details. '(' to toggle hide/show details
 (add-hook 'dired-mode-hook
@@ -811,13 +610,10 @@ and leaves point after the stars, ready for the headline text."
               ("<tab>" . dired-subtree-toggle)
               ("<backtab>" . dired-subtree-cycle)))
 
-;; ACE jump and window settings
-(use-package ace-jump-mode
-  :bind ("C-c SPC" . 'ace-jump-mode))
-
+;; Window switching. Evil also has C-w w and C-w h/j/k/l
 (use-package ace-window
-  :bind (("C-x o" . 'ace-window)
-         ("M-o" . 'other-window))
+  :bind (("C-x o" . ace-window)
+         ("M-o" . other-window))
   :custom
   ;; Use the home row for ace-window
   (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
@@ -837,7 +633,7 @@ and leaves point after the stars, ready for the headline text."
   :mode ("\\.journal\\'" "\\.hledger\\'")
   :init
   (setq hledger-jfile "~/path/to/your/journal-file.journal")
-  :bind (("C-c j" . hledger-run-command)
+  :bind (("C-c h" . hledger-run-command)
          :map hledger-mode-map
          ("C-c e" . hledger-jentry)
          ("M-p" . hledger-backward-entry)
@@ -869,5 +665,13 @@ and leaves point after the stars, ready for the headline text."
 ;; https://www.gnu.org/software/emacs/manual/html_node/elisp/Advising-Functions.html
 (advice-add 'rgrep :after #'jo/rgrep-skip-gibberish-hook)
 
-(use-package yaml-mode
-  :mode ("\\.yml$" . yaml-mode))
+;;;;
+;;;; Optional modules
+;;;;
+
+;; Not loaded. Read the review notes at the top of a file, then uncomment
+;; its line to turn it back on.
+;; (load "~/.emacs.d/modules/python")
+;; (load "~/.emacs.d/modules/r")
+;; (load "~/.emacs.d/modules/web")
+;; (load "~/.emacs.d/modules/misc")
