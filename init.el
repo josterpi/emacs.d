@@ -561,6 +561,7 @@
   :config
   (ivy-mode))
 
+;; Replaced emacs search
 (use-package swiper
   :after ivy
   :bind ("C-s" . swiper))
@@ -570,10 +571,17 @@
   :diminish counsel-mode
   :config (counsel-mode))
 
+;; Type a few characters of the word you want to jump to, pause,
+;; then hit the key that marks your desired destination
 (use-package avy
   :ensure t
-  :bind (("M-s" . avy-goto-char-timer)))
-
+  :after evil
+  :demand t
+  :bind (("M-s" . avy-goto-char-timer))
+  :config
+  (evil-global-set-key 'normal (kbd "s") #'avy-goto-char-timer)
+  ;; gs works with motion, like deleting or visual
+  (evil-global-set-key 'motion (kbd "gs") #'avy-goto-char-timer))
 
 ;; H/T https://emacs.stackexchange.com/a/17671/28438
 (defun jo/describe-char-at-mouse (event)
